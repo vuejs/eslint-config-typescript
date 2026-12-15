@@ -408,7 +408,13 @@ function insertAndReorderConfigs(
     config => isVueTsConfig(config) && vueTsConfigNeedsTypeChecking(config),
   )
   const needsTypeAwareLinting =
-    hasTypeAwareConfigs || state.userTypeAwareConfigs.length > 0
+    hasTypeAwareConfigs ||
+    state.userTypeAwareConfigs.some(({ rules }) =>
+      Object.values(rules).some(setting => {
+        const severity = Array.isArray(setting) ? setting[0] : setting
+        return severity !== 'off' && severity !== 0
+      }),
+    )
 
   return [
     ...configsWithoutTypeAwareRules.slice(0, lastExtendedConfigIndex + 1),

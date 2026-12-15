@@ -60,6 +60,38 @@ describe('withVueTs', () => {
     expect(options.script.allowNoLang).toBe(true)
   })
 
+  test.for(['off' as const, 0 as const, ['off'] as ['off'], [0] as [0]])(
+    'keeps project service disabled for a disabled rule (%j)',
+    async setting => {
+      const rule = '@typescript-eslint/no-floating-promises'
+      const config = await withVueTs(vueTsConfigs.recommended, {
+        rules: { [rule]: setting },
+      })
+
+      expect(
+        config.some(
+          item => item.languageOptions?.parserOptions?.projectService,
+        ),
+      ).toBe(false)
+      expect(
+        config.find(item => item.rules?.[rule] !== undefined)?.rules?.[rule],
+      ).toEqual(setting)
+    },
+  )
+
+  test('enables project service when another type-aware rule is enabled', async () => {
+    const config = await withVueTs(vueTsConfigs.recommended, {
+      rules: {
+        '@typescript-eslint/no-floating-promises': 'off',
+        '@typescript-eslint/await-thenable': ['warn'],
+      },
+    })
+
+    expect(
+      config.some(item => item.languageOptions?.parserOptions?.projectService),
+    ).toBe(true)
+  })
+
   test('accepts promised defineConfig output for interop', async () => {
     const config = await withVueTs(
       {
