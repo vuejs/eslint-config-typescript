@@ -60,6 +60,26 @@ describe('withVueTs', () => {
     expect(options.script.allowNoLang).toBe(true)
   })
 
+  test('preserves file scope when extracting type-aware rules', async () => {
+    const scope = {
+      basePath: 'packages/app',
+      files: ['**/*.ts'],
+      ignores: ['**/*.generated.ts'],
+    }
+    const rule = '@typescript-eslint/no-floating-promises'
+    const config = await withVueTs(vueTsConfigs.recommended, {
+      ...scope,
+      rules: { [rule]: 'warn', 'no-console': 'error' },
+    })
+
+    expect(config.find(item => item.rules?.[rule] === 'warn')).toMatchObject(
+      scope,
+    )
+    expect(
+      config.find(item => item.rules?.['no-console'] === 'error'),
+    ).toMatchObject(scope)
+  })
+
   test('accepts promised defineConfig output for interop', async () => {
     const config = await withVueTs(
       {
