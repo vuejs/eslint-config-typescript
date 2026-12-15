@@ -87,8 +87,7 @@ type ResolvedProjectOptions = {
 
 type RawConfigItem = ConfigItem
 
-type ExtractedConfig = {
-  files?: (string | string[])[]
+type ExtractedConfig = Pick<ConfigItem, 'basePath' | 'files' | 'ignores'> & {
   rules: NonNullable<ConfigItem['rules']>
 }
 
@@ -454,7 +453,9 @@ function extractTypeAwareRules(
   if (typeAwareRuleEntries.length > 0) {
     state.userTypeAwareConfigs.push({
       rules: Object.fromEntries(typeAwareRuleEntries),
+      ...(config.basePath && { basePath: config.basePath }),
       ...(config.files && { files: config.files }),
+      ...(config.ignores && { ignores: config.ignores }),
     })
   }
 
