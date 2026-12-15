@@ -6,7 +6,7 @@ import { defineConfig } from 'eslint/config'
 import { describe, expect, test } from 'vitest'
 import { execa } from 'execa'
 
-import { withVueTs, vueTsConfigs } from '../src'
+import { defineConfigWithVueTs, withVueTs, vueTsConfigs } from '../src'
 
 const WHITESPACE_ONLY = /^\s*$/
 
@@ -37,6 +37,24 @@ function setupFileMutations(filename: string) {
 }
 
 describe('withVueTs', () => {
+  test('preserves the name and files of extracted type-aware rules', async () => {
+    const input = {
+      name: 'my-rules',
+      files: ['**/*.vue'],
+      rules: { '@typescript-eslint/no-floating-promises': 'error' as const },
+    }
+    for (const config of [
+      defineConfigWithVueTs(vueTsConfigs.recommended, input),
+      await withVueTs(vueTsConfigs.recommended, input),
+    ]) {
+      expect(config).toContainEqual({
+        name: '@vue/typescript/mod/my-rules',
+        files: ['**/*.vue'],
+        rules: { '@typescript-eslint/no-floating-promises': 'error' },
+      })
+    }
+  })
+
   test('accepts the options-first form', async () => {
     const config = await withVueTs(
       {
