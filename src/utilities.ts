@@ -453,6 +453,7 @@ function extractTypeAwareRules(
 
   if (typeAwareRuleEntries.length > 0) {
     state.userTypeAwareConfigs.push({
+      ...(config.name && { name: `@vue/typescript/mod/${config.name}` }),
       rules: Object.fromEntries(typeAwareRuleEntries),
       ...(config.files && { files: config.files }),
     })
